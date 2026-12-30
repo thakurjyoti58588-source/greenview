@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenView AI Operations Assistant – Case Study</title>
+<meta name="claude:search" content="Case study of a learning project: an AI operations assistant for a residential building built in n8n. It answers resident questions from policy documents with sources, requires a flat number before logging maintenance tickets, and sends one overdue alert per ticket. Includes process diagrams, project screenshots, and lessons learned.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F3EC; --sand:#EDE6D8; --surface:#FFFFFF;
+  --ink:#17302A; --muted:#5B6B66; --line:rgba(23,48,42,.12);
+  --green:#1F6F57; --green-soft:#DCEBE4; --coral:#D9653F; --gold:#C9962E;
+  --radius:20px; --shadow:0 10px 30px rgba(23,48,42,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;overflow-x:hidden}
+h1,h2,h3,h4{font-family:Outfit,Inter,sans-serif;line-height:1.15;letter-spacing:-.01em}
+a{color:var(--green)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+section{padding:96px 0;position:relative}
+.eyebrow{font-family:Outfit;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.lead{font-size:1.1rem;color:var(--muted);max-width:720px;margin-top:14px}
+.h2{font-size:clamp(2rem,4vw,2.9rem);margin-top:10px}
+.card-s{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(246,243,236,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+nav .brand{font-family:Outfit;font-weight:800;color:var(--ink);text-decoration:none}
+nav ul{display:flex;gap:22px;list-style:none}
+nav ul a{color:var(--muted);text-decoration:none;font-size:14px}
+nav ul a:hover{color:var(--ink)}
+@media(max-width:760px){nav ul{display:none}}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:110px;overflow:hidden;
+  background:radial-gradient(800px 480px at 90% 0%,rgba(201,150,46,.16),transparent 60%),linear-gradient(180deg,var(--bg),var(--sand))}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(2.4rem,5.5vw,4.2rem);font-weight:800;margin:14px 0 18px}
+.hero h1 span{color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chip{font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.stage{height:460px;perspective:1000px;position:relative}
+.building{position:absolute;left:44%;top:22px;width:200px;height:300px;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(-24deg);animation:sway 12s ease-in-out infinite}
+@keyframes sway{50%{transform:rotateX(-8deg) rotateY(-14deg)}}
+.face{position:absolute;top:0}
+.front{left:0;width:200px;height:300px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,1fr);gap:12px;padding:20px;transform:translateZ(50px)}
+.front i{background:#E3E8E4;border-radius:5px}
+.front i.lit{background:#F3C25C;box-shadow:0 0 14px rgba(243,194,92,.8);animation:glow 5s ease-in-out infinite}
+.front i.lit.b{animation-delay:-2s}
+.front i.lit.c{animation-delay:-4s}
+@keyframes glow{50%{opacity:.55}}
+.side{left:150px;width:100px;height:300px;background:#E6DDCB;border:1px solid var(--line);border-radius:0 12px 12px 0;transform:rotateY(90deg)}
+.door{position:absolute;left:50%;bottom:0;width:36px;height:52px;margin-left:-18px;background:var(--green);border-radius:6px 6px 0 0}
+.chatcard{position:absolute;left:0;right:0;bottom:0;padding:18px;display:grid;gap:10px;animation:rise 1s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.bubble{padding:11px 15px;border-radius:14px;font-size:14px;max-width:88%;box-shadow:var(--shadow)}
+.bubble.q{justify-self:end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+.bubble.a{justify-self:start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bubble small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+@media(max-width:900px){.stage{height:420px}.building{left:40%}}
+
+/* CARDS */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:48px}
+.bento > *{grid-column:span 2}
+.bento .wide{grid-column:span 4}
+.bento .tall{grid-row:span 2}
+@media(max-width:900px){.bento > *,.bento .wide{grid-column:span 6}.bento .tall{grid-row:auto}}
+.card{padding:28px;transition:transform .25s ease}
+.card h3{font-size:1.3rem;margin-bottom:8px}
+.card p{color:var(--muted);font-size:15px}
+.big{font-family:Outfit;font-weight:800;font-size:2.6rem;color:var(--green)}
+.num{font-family:Outfit;font-weight:800;font-size:2.2rem;color:var(--coral)}
+
+/* FLOW */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:48px}
+@media(max-width:900px){.flow{grid-template-columns:1fr}}
+.step{padding:22px;opacity:.5;transition:opacity .5s,transform .5s,border-color .5s}
+.step.on{opacity:1;transform:translateY(-6px);border-color:var(--green)}
+.step b{font-family:Outfit;color:var(--coral);font-size:13px;letter-spacing:.1em}
+.step h4{font-family:Outfit;font-size:1.1rem;margin:6px 0}
+.step p{font-size:14px;color:var(--muted)}
+.svgwrap{margin-top:40px;padding:24px}
+svg .path{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 3s ease forwards}
+svg .path.d2{animation-delay:.6s}svg .path.d3{animation-delay:1.2s}
+@keyframes draw{to{stroke-dashoffset:0}}
+svg .pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+
+/* GALLERY */
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:48px}
+@media(max-width:900px){.gallery{grid-template-columns:1fr}}
+figure{padding:14px;overflow:hidden}
+figure img{width:100%;display:block;border-radius:12px;border:1px solid var(--line)}
+figcaption{padding:14px 6px 4px;color:var(--muted);font-size:14px}
+figcaption strong{color:var(--ink);font-family:Outfit;font-size:1.05rem;display:block;margin-bottom:4px}
+
+/* TIMELINE */
+.tl{margin-top:48px;display:grid;gap:18px;border-left:2px solid var(--line);padding-left:26px}
+.tl div{position:relative}
+.tl div::before{content:"";position:absolute;left:-34px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px var(--green-soft)}
+.tl h4{font-family:Outfit;font-size:1.15rem}
+.tl p{color:var(--muted);font-size:15px}
+
+/* CHALLENGES */
+.challenge{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:48px}
+@media(max-width:900px){.challenge{grid-template-columns:1fr}}
+.challenge .card h3{color:var(--coral)}
+.challenge .card .fix{color:var(--green);font-weight:600;margin-top:10px;font-size:15px}
+
+/* TAKEAWAYS */
+.takeaways{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+@media(max-width:900px){.takeaways{grid-template-columns:1fr}}
+
+/* CTA */
+.cta{text-align:center;padding:90px 22px;background:var(--green);color:#fff}
+.cta h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:14px}
+.cta .lead{color:#D5E8E0;margin:14px auto 0}
+.btn{display:inline-block;margin-top:26px;padding:14px 26px;border-radius:999px;background:#fff;color:var(--green);font-family:Outfit;font-weight:700;text-decoration:none}
+footer{padding:36px 0;color:var(--muted);font-size:14px;text-align:center;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">GreenView AI</a>
+    <ul>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#flow">How it works</a></li>
+      <li><a href="#built">What I built</a></li>
+      <li><a href="#lessons">Lessons</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Case study · Residential operations · n8n</div>
+      <h1>GreenView <span>AI Operations Assistant</span></h1>
+      <p class="lead">A residents' chat that answers from the building's own documents, logs maintenance tickets only when they can be traced to a flat, and alerts the team once when a ticket runs late.</p>
+      <div class="chips">
+        <span class="chip">Policy answers with sources</span>
+        <span class="chip">Flat-number check</span>
+        <span class="chip">Ticket logging + email</span>
+        <span class="chip">One-time SLA alerts</span>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="building">
+        <div class="face front">
+          <i class="lit"></i><i></i><i class="lit b"></i><i></i>
+          <i></i><i class="lit c"></i><i></i><i></i>
+          <i class="lit"></i><i></i><i></i><i class="lit b"></i>
+          <i></i><i></i><i class="lit c"></i><i></i>
+          <i></i><i class="lit"></i><i></i><i></i>
+          <i></i><i></i><i class="lit b"></i><i></i>
+          <span class="door"></span>
+        </div>
+        <div class="face side"></div>
+      </div>
+      <div class="chatcard">
+        <div class="bubble q">Who is the plumber on call?</div>
+        <div class="bubble a">The Plumber On-Call number is +91-98000-11104.<small>Source: Emergency Contacts &amp; Move-In/Out Rules</small></div>
+        <div class="bubble q">Water is leaking in the kitchen, flat A-101.</div>
+        <div class="bubble a">Thanks! Your ticket has been logged with the Plumbing Team.<small>Expected response within 2 hours.</small></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="summary">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Executive summary</div>
+      <h2 class="h2">Three jobs, one chat window</h2>
+      <p class="lead">The project started as a question: could a residential building answer routine questions and handle maintenance requests without a person on the front desk for every message? The result is a learning prototype with three working parts. It is built with sample data and is not a production system.</p>
+    </div>
+    <div class="bento">
+      <div class="card-s card reveal"><div class="big">4</div><h3>Document-based answers</h3><p>Each policy answer names the source document. Anything not covered goes to a human.</p></div>
+      <div class="card-s card reveal"><div class="big">0</div><h3>Tickets without a flat</h3><p>A complaint without a flat number is never logged. The resident is asked to resend it.</p></div>
+      <div class="card-s card reveal"><div class="big">1</div><h3>Alert per overdue ticket</h3><p>The SLA tracker emails once, then marks the ticket so it isn't emailed again.</p></div>
+      <div class="card-s card reveal wide"><h3>Why it matters</h3><p>Residents get a clear answer or a clear next step at any hour. Staff get tickets with a flat, a category, a priority, and a deadline, so nothing depends on someone remembering to check a sheet.</p></div>
+      <div class="card-s card reveal"><div class="num">3</div><h3>Connected workflows</h3><p>Assistant, ingestion, and SLA tracker, each with one clear job.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="problem" style="background:var(--sand)">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">The problem</div>
+      <h2 class="h2">A pipe bursts at 6 a.m. The office opens at 9.</h2>
+      <p class="lead">Residents had two ways to get help: wait for office hours or call a number that might not be answered. Maintenance requests arrived as free-form messages, so the flat number, the urgency, and the right team were often missing. Staff spent time chasing details before they could act.</p>
+    </div>
+    <div class="bento">
+      <div class="card-s card reveal tall"><h3>What residents needed</h3><p>Fast answers to routine questions, a clear confirmation for a complaint, and a way to know who was handling it.</p><p style="margin-top:14px">Examples: shifting timings, emergency and support numbers, move-out notice periods.</p></div>
+      <div class="card-s card reveal"><h3>What staff needed</h3><p>Tickets with a flat number, a category, a priority, and a deadline, plus a reminder when a deadline passes.</p></div>
+      <div class="card-s card reveal"><h3>What the building needed</h3><p>Answers that come from approved documents, not from guesses.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">How it works</div>
+      <h2 class="h2">Five steps from message to action</h2>
+      <p class="lead">Every message is first sorted into one of three paths: a general question, a maintenance request, or a greeting. The diagram below follows the two paths that do real work.</p>
+    </div>
+    <div class="card-s svgwrap reveal">
+      <svg viewBox="0 0 960 300" width="100%" role="img" aria-label="Diagram: resident message, classify, search documents or check flat number, log ticket and email team, SLA tracker alerts once">
+        <g font-family="Outfit" font-size="15" fill="#17302A" text-anchor="middle">
+          <rect class="pulse" x="10" y="120" width="150" height="60" rx="14" fill="#FFFFFF" stroke="#1F6F57" stroke-width="2"/>
+          <text x="85" y="156">Resident message</text>
+          <rect x="200" y="120" width="150" height="60" rx="14" fill="#FFFFFF" stroke="#1F6F57" stroke-width="2"/>
+          <text x="275" y="148">Classify</text><text x="275" y="168" font-size="12" fill="#5B6B66">question or complaint</text>
+          <rect x="400" y="30" width="170" height="60" rx="14" fill="#FFFFFF" stroke="#1F6F57" stroke-width="2"/>
+          <text x="485" y="58">Search documents</text><text x="485" y="78" font-size="12" fill="#5B6B66">answer + source</text>
+          <rect x="400" y="210" width="170" height="60" rx="14" fill="#FFFFFF" stroke="#D9653F" stroke-width="2"/>
+          <text x="485" y="238">Flat number?</text><text x="485" y="258" font-size="12" fill="#5B6B66">no → ask again</text>
+          <rect x="620" y="210" width="150" height="60" rx="14" fill="#FFFFFF" stroke="#C9962E" stroke-width="2"/>
+          <text x="695" y="238">Log ticket</text><text x="695" y="258" font-size="12" fill="#5B6B66">+ email team</text>
+          <rect x="800" y="120" width="150" height="60" rx="14" fill="#FFFFFF" stroke="#1F6F57" stroke-width="2"/>
+          <text x="875" y="148">SLA check</text><text x="875" y="168" font-size="12" fill="#5B6B66">one alert per ticket</text>
+        </g>
+        <g fill="none" stroke="#1F6F57" stroke-width="3" stroke-linecap="round">
+          <path class="path" d="M160 150 L200 150"/>
+          <path class="path d2" d="M350 140 C370 100 380 60 400 60"/>
+          <path class="path d2" d="M350 160 C370 200 380 240 400 240"/>
+          <path class="path d3" d="M570 240 L620 240"/>
+          <path class="path d3" d="M770 240 C790 240 800 180 800 150"/>
+        </g>
+      </svg>
+    </div>
+    <div class="flow" id="steps">
+      <div class="card-s step"><b>01</b><h4>Classify</h4><p>The message is sorted as a question, a maintenance complaint, or a greeting.</p></div>
+      <div class="card-s step"><b>02</b><h4>Answer</h4><p>Questions search the policy documents. Found answers name their source.</p></div>
+      <div class="card-s step"><b>03</b><h4>Check flat</h4><p>Complaints need a flat number. Without one, the resident is asked to resend.</p></div>
+      <div class="card-s step"><b>04</b><h4>Log and email</h4><p>The ticket is saved with the resident's details and sent to the right team.</p></div>
+      <div class="card-s step"><b>05</b><h4>Track</h4><p>The SLA tracker alerts the team once when a ticket is overdue, then marks it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="built" style="background:var(--sand)">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">What I built</div>
+      <h2 class="h2">Screens from the working prototype</h2>
+      <p class="lead">Each screenshot shows one part of the system, with a short note on what it proves.</p>
+    </div>
+    <div class="gallery">
+      <figure class="card-s reveal"><img src="images/01_flat_number_check.png" alt="n8n canvas of the assistant showing the flat number check"><figcaption><strong>The flat-number check</strong>A complaint without a flat is not logged. The resident is asked to send it again with a flat number.</figcaption></figure>
+      <figure class="card-s reveal"><img src="images/02_overdue_alerts_no_repeats.png" alt="n8n canvas of the SLA tracker with the mark-as-sent step"><figcaption><strong>Overdue alerts without repeats</strong>Every 30 minutes the tracker checks open tickets. Once a team is emailed, the ticket is marked so it isn't emailed again.</figcaption></figure>
+      <figure class="card-s reveal"><img src="images/03_overdue_alert_email.png" alt="Email alert for an overdue plumbing ticket"><figcaption><strong>The overdue alert</strong>The team sees the request ID, priority, SLA target, and time elapsed. The resident shows as Unknown when the flat was not matched.</figcaption></figure>
+      <figure class="card-s reveal"><img src="images/04_maintenance_ticket_sheet.png" alt="Maintenance tickets sheet with one row per ticket"><figcaption><strong>One row per ticket</strong>Each complaint is saved with its category, priority, department, SLA target, and status.</figcaption></figure>
+      <figure class="card-s reveal" style="grid-column:1/-1"><img src="images/05_chat_answers_with_sources.png" alt="Chat with policy answers that name their source and a maintenance confirmation"><figcaption><strong>Answers with sources, and a confirmation</strong>Policy answers name the document they came from. A logged complaint gets a ticket number, the team, and the expected response time.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Timeline</div>
+      <h2 class="h2">How the project came together</h2>
+    </div>
+    <div class="tl">
+      <div class="reveal"><h4>Build the assistant</h4><p>A chat trigger, a classifier, and branches for questions and maintenance, with a fallback that escalates unanswered questions.</p></div>
+      <div class="reveal"><h4>Load the knowledge base</h4><p>Policy PDFs are read, split into chunks, and stored for search. The first attempts showed how easily a store can fill with the wrong data.</p></div>
+      <div class="reveal"><h4>Fix the maintenance branch</h4><p>Renamed nodes, safe lookups, and a resident reply were fixed and tested one step at a time.</p></div>
+      <div class="reveal"><h4>Add the flat-number check</h4><p>Complaints without a flat are now held back and the resident is asked to resend them.</p></div>
+      <div class="reveal"><h4>Stop repeat alerts</h4><p>A tracking column records each breach email, so the tracker skips tickets already emailed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="lessons" style="background:var(--sand)">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Challenges and fixes</div>
+      <h2 class="h2">What went wrong, and what changed</h2>
+    </div>
+    <div class="challenge">
+      <div class="card-s card reveal"><h3>Answers that always escalated</h3><p>The store was filled with the wrong data. Checking each stage showed that the loader was turning chunks into fragments.</p><p class="fix">Fix: attach the loader properly, and confirm the store holds exactly one entry per document.</p></div>
+      <div class="card-s card reveal"><h3>Broken references after a rename</h3><p>Renaming the lookup node broke two downstream nodes that still used the old name.</p><p class="fix">Fix: point each reference at the new name, and check each node's output before moving on.</p></div>
+      <div class="card-s card reveal"><h3>Duplicate breach emails</h3><p>The tracker re-sent an alert for the same overdue ticket on every run.</p><p class="fix">Fix: record each sent alert in a column and skip tickets that already have it.</p></div>
+      <div class="card-s card reveal"><h3>Unknown resident details</h3><p>Some tickets showed Unknown for the resident, even when a flat was mentioned.</p><p class="fix">Shown as a known issue. Unknown is deliberate when a flat isn't matched, so staff never act on the wrong resident.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Key takeaways</div>
+      <h2 class="h2">Five things I'd tell someone starting out</h2>
+    </div>
+    <div class="takeaways">
+      <div class="card-s card reveal"><h3>Test one step at a time</h3><p>Check each node's output before moving on. Most problems were visible at a single step.</p></div>
+      <div class="card-s card reveal"><h3>Work on a copy</h3><p>Duplicate a workflow before editing it, and keep the backup switched off.</p></div>
+      <div class="card-s card reveal"><h3>Ask for what's missing</h3><p>A ticket without a flat number is worse than no ticket. Asking first is simpler than cleaning up later.</p></div>
+      <div class="card-s card reveal"><h3>Record what was sent</h3><p>A simple "already sent" column prevents repeat emails and makes the history easy to read.</p></div>
+      <div class="card-s card reveal"><h3>Keep it small</h3><p>Hide extra columns instead of deleting them. Fewer moving parts make a project easier to explain.</p></div>
+      <div class="card-s card reveal"><h3>Be honest about limits</h3><p>Sample data, no login on the chat, and an in-memory store that clears on restart. Naming these makes the work more credible.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="reveal">
+    <h2>What would have helped you?</h2>
+    <p class="lead">If you've ever waited on a repair with no idea who's handling it, I'd like to hear what would make a system like this more useful.</p>
+    <a class="btn" href="#top">Back to the top</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Learning project · GreenView Residency (sample data) · Built with n8n</div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  const steps = document.querySelectorAll('#steps .step');
+  let i = 0;
+  setInterval(() => {
+    steps.forEach(s => s.classList.remove('on'));
+    steps[i % steps.length].classList.add('on');
+    i++;
+  }, 1600);
+
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5;
+      const y = (e.clientY - r.top) / r.height - .5;
+      card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+</script>
+</body>
+</html>
